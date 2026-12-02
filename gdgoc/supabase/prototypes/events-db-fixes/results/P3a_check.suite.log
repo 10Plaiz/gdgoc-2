@@ -1,0 +1,45 @@
+Connecting to local database...
+<repo>/gdgoc/supabase/tests/database/administrators.test.sql:5: NOTICE:  extension "pgtap" already exists, skipping
+<repo>/gdgoc/supabase/tests/database/administrators.test.sql .. ok
+<repo>/gdgoc/supabase/tests/database/event_details.test.sql:5: NOTICE:  extension "pgtap" already exists, skipping
+<repo>/gdgoc/supabase/tests/database/event_details.test.sql:20: ERROR:  new row for relation "events" violates check constraint "events_published_is_complete"
+DETAIL:  Failing row contains (30000000-0000-0000-0000-000000000001, Published, , , hackathon, 2026-11-02 04:50:20.65044+00, 2026-11-04 04:50:20.65044+00, null, null, null, not_open, null, published, f, 2026-12-02 04:50:20.65044+00, 2026-12-02 04:50:20.65044+00).
+<repo>/gdgoc/supabase/tests/database/event_details.test.sql ... 
+Dubious, test returned 3 (wstat 768, 0x300)
+Failed 27/27 subtests 
+<repo>/gdgoc/supabase/tests/database/event_listings.test.sql:6: NOTICE:  extension "pgtap" already exists, skipping
+<repo>/gdgoc/supabase/tests/database/event_listings.test.sql:36: ERROR:  new row for relation "events" violates check constraint "events_published_is_complete"
+DETAIL:  Failing row contains (20000000-0000-0000-0000-000000000001, Starts in a second, , , talk, 2026-12-02 04:50:21.798948+00, 2026-12-02 05:50:20.798948+00, null, null, null, not_open, null, published, f, 2026-12-02 04:50:20.798948+00, 2026-12-02 04:50:20.798948+00).
+<repo>/gdgoc/supabase/tests/database/event_listings.test.sql .. 
+Dubious, test returned 3 (wstat 768, 0x300)
+Failed 20/20 subtests 
+<repo>/gdgoc/supabase/tests/database/event_media.test.sql:7: NOTICE:  extension "pgtap" already exists, skipping
+<repo>/gdgoc/supabase/tests/database/event_media.test.sql:26: ERROR:  new row for relation "events" violates check constraint "events_published_is_complete"
+DETAIL:  Failing row contains (40000000-0000-0000-0000-000000000001, Published, , , talk, 2026-12-03 04:50:20.904364+00, 2026-12-03 06:50:20.904364+00, null, null, null, not_open, null, published, f, 2026-12-02 04:50:20.904364+00, 2026-12-02 04:50:20.904364+00).
+<repo>/gdgoc/supabase/tests/database/event_media.test.sql ..... 
+Dubious, test returned 3 (wstat 768, 0x300)
+Failed 27/27 subtests 
+<repo>/gdgoc/supabase/tests/database/events.test.sql:6: NOTICE:  extension "pgtap" already exists, skipping
+<repo>/gdgoc/supabase/tests/database/events.test.sql:28: ERROR:  new row for relation "events" violates check constraint "events_published_is_complete"
+DETAIL:  Failing row contains (10000000-0000-0000-0000-000000000001, Published upcoming, , , workshop, 2026-12-09 04:50:20.98833+00, 2026-12-09 06:50:20.98833+00, null, null, null, not_open, null, published, t, 2026-12-02 04:50:20.98833+00, 2026-12-02 04:50:20.98833+00).
+<repo>/gdgoc/supabase/tests/database/events.test.sql .......... 
+Dubious, test returned 3 (wstat 768, 0x300)
+Failed 34/34 subtests 
+
+Test Summary Report
+-------------------
+<repo>/gdgoc/supabase/tests/database/event_details.test.sql (Wstat: 768 (exited 3) Tests: 0 Failed: 0)
+  Non-zero exit status: 3
+  Parse errors: Bad plan.  You planned 27 tests but ran 0.
+<repo>/gdgoc/supabase/tests/database/event_listings.test.sql (Wstat: 768 (exited 3) Tests: 0 Failed: 0)
+  Non-zero exit status: 3
+  Parse errors: Bad plan.  You planned 20 tests but ran 0.
+<repo>/gdgoc/supabase/tests/database/event_media.test.sql   (Wstat: 768 (exited 3) Tests: 0 Failed: 0)
+  Non-zero exit status: 3
+  Parse errors: Bad plan.  You planned 27 tests but ran 0.
+<repo>/gdgoc/supabase/tests/database/events.test.sql        (Wstat: 768 (exited 3) Tests: 0 Failed: 0)
+  Non-zero exit status: 3
+  Parse errors: Bad plan.  You planned 34 tests but ran 0.
+Files=5, Tests=14,  1 wallclock secs ( 0.04 usr  0.04 sys +  0.05 cusr  0.06 csys =  0.19 CPU)
+Result: FAIL
+error running container: exit 1

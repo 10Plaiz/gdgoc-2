@@ -1,0 +1,27 @@
+Connecting to local database...
+<repo>/gdgoc/supabase/tests/database/administrators.test.sql:5: NOTICE:  extension "pgtap" already exists, skipping
+<repo>/gdgoc/supabase/tests/database/administrators.test.sql .. ok
+<repo>/gdgoc/supabase/tests/database/event_details.test.sql:5: NOTICE:  extension "pgtap" already exists, skipping
+<repo>/gdgoc/supabase/tests/database/event_details.test.sql ... ok
+<repo>/gdgoc/supabase/tests/database/event_listings.test.sql:6: NOTICE:  extension "pgtap" already exists, skipping
+<repo>/gdgoc/supabase/tests/database/event_listings.test.sql .. ok
+<repo>/gdgoc/supabase/tests/database/event_media.test.sql:7: NOTICE:  extension "pgtap" already exists, skipping
+<repo>/gdgoc/supabase/tests/database/event_media.test.sql ..... 
+# Failed test 4: "a visitor can read images of published Events only"
+#         have: {}
+#         want: {40000000-0000-0000-0000-000000000001/cover.webp}
+# Failed test 5: "a Member cannot read images of draft Events"
+#         have: {}
+#         want: {40000000-0000-0000-0000-000000000001/cover.webp}
+# Looks like you failed 2 tests of 27
+Failed 2/27 subtests 
+<repo>/gdgoc/supabase/tests/database/events.test.sql:6: NOTICE:  extension "pgtap" already exists, skipping
+<repo>/gdgoc/supabase/tests/database/events.test.sql .......... ok
+
+Test Summary Report
+-------------------
+<repo>/gdgoc/supabase/tests/database/event_media.test.sql   (Wstat: 0 Tests: 27 Failed: 2)
+  Failed tests:  4-5
+Files=5, Tests=122,  1 wallclock secs ( 0.03 usr  0.05 sys +  0.04 cusr  0.07 csys =  0.19 CPU)
+Result: FAIL
+error running container: exit 1

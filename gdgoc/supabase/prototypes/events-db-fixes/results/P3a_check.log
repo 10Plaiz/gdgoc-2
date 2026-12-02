@@ -1,0 +1,77 @@
+### P3a_check
+reset exit=0
+apply P3a_check exit=0
+suite exit=1
+<repo>/gdgoc/supabase/tests/database/administrators.test.sql .. ok
+<repo>/gdgoc/supabase/tests/database/event_details.test.sql ... 
+<repo>/gdgoc/supabase/tests/database/event_listings.test.sql .. 
+<repo>/gdgoc/supabase/tests/database/event_media.test.sql ..... 
+<repo>/gdgoc/supabase/tests/database/events.test.sql .......... 
+Files=5, Tests=14,  1 wallclock secs ( 0.04 usr  0.04 sys +  0.05 cusr  0.06 csys =  0.19 CPU)
+Result: FAIL
+ not ok 1 - R1 a visitor cannot read a file in a published folder that no cover or Gallery row references
+ not ok 2 - R1 control: a visitor lists only the referenced cover and Gallery photo
+ ok 3 - R1 control: the referenced cover stays readable
+ not ok 4 - R2 an Administrator cannot change an Event id
+ ok 5 - R2 setup: delete the re-keyed Event (no-op when R2 is fixed)
+ not ok 6 - R2 no event-media file is left without its Event
+ ok 7 - R3 an Event without venue, cover or description cannot be published
+ not ok 8 - R4 event_listings (the one listing source) returns only published Events, even to an Administrator
+ not ok 9 - R5 cover_path cannot name a file that is not in event-media
+ not ok 10 - R6 service_role has no execute on event_media_has_room
+ not ok 11 - R6 service_role has no execute on event_media_has_event
+ not ok 12 - R6 service_role has no execute on event_is_published
+ # Looks like you failed 9 tests of 12
+ERROR:  new row for relation "events" violates check constraint "events_published_is_complete"
+DETAIL:  Failing row contains (1eccd1eb-1e85-4445-bbfc-89d7535f00b4, Cap race P3acheck11984, , , talk, 2026-12-03 04:50:25.097378+00, 2026-12-04 04:50:25.097378+00, null, null, null, not_open, null, published, f, 2026-12-02 04:50:25.097378+00, 2026-12-02 04:50:25.097378+00).
+node:internal/errors:998
+  const err = new Error(message);
+              ^
+
+Error: Command failed: docker exec -i supabase_db_gdgoc psql -U postgres -d postgres -X -At -c insert into public.events (title, category, starts_at, ends_at, publish_status) values ('Cap race P3acheck11984', 'talk', now() + interval '1 day', now() + interval '2 days', 'published') returning id
+ERROR:  new row for relation "events" violates check constraint "events_published_is_complete"
+DETAIL:  Failing row contains (1eccd1eb-1e85-4445-bbfc-89d7535f00b4, Cap race P3acheck11984, , , talk, 2026-12-03 04:50:25.097378+00, 2026-12-04 04:50:25.097378+00, null, null, null, not_open, null, published, f, 2026-12-02 04:50:25.097378+00, 2026-12-02 04:50:25.097378+00).
+
+    at genericNodeError (node:internal/errors:998:15)
+    at wrappedFn (node:internal/errors:543:14)
+    at checkExecSyncError (node:child_process:925:11)
+    at execFileSync (node:child_process:961:15)
+    at psql (file:///<scratch>/cap-race.mjs:17:3)
+    at file:///<scratch>/cap-race.mjs:51:12
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5) {
+  status: 1,
+  signal: null,
+  output: [
+    null,
+    Buffer(0) [Uint8Array] [],
+    Buffer(371) [Uint8Array] [
+       69,  82,  82,  79,  82,  58,  32,  32, 110, 101, 119,  32,
+      114, 111, 119,  32, 102, 111, 114,  32, 114, 101, 108,  97,
+      116, 105, 111, 110,  32,  34, 101, 118, 101, 110, 116, 115,
+       34,  32, 118, 105, 111, 108,  97, 116, 101, 115,  32,  99,
+      104, 101,  99, 107,  32,  99, 111, 110, 115, 116, 114,  97,
+      105, 110, 116,  32,  34, 101, 118, 101, 110, 116, 115,  95,
+      112, 117,  98, 108, 105, 115, 104, 101, 100,  95, 105, 115,
+       95,  99, 111, 109, 112, 108, 101, 116, 101,  34,  10,  68,
+       69,  84,  65,  73,
+      ... 271 more items
+    ]
+  ],
+  pid: 25888,
+  stdout: Buffer(0) [Uint8Array] [],
+  stderr: Buffer(371) [Uint8Array] [
+     69,  82,  82,  79,  82,  58,  32,  32, 110, 101, 119,  32,
+    114, 111, 119,  32, 102, 111, 114,  32, 114, 101, 108,  97,
+    116, 105, 111, 110,  32,  34, 101, 118, 101, 110, 116, 115,
+     34,  32, 118, 105, 111, 108,  97, 116, 101, 115,  32,  99,
+    104, 101,  99, 107,  32,  99, 111, 110, 115, 116, 114,  97,
+    105, 110, 116,  32,  34, 101, 118, 101, 110, 116, 115,  95,
+    112, 117,  98, 108, 105, 115, 104, 101, 100,  95, 105, 115,
+     95,  99, 111, 109, 112, 108, 101, 116, 101,  34,  10,  68,
+     69,  84,  65,  73,
+    ... 271 more items
+  ]
+}
+
+Node.js v25.9.0
+cap-race exit=1

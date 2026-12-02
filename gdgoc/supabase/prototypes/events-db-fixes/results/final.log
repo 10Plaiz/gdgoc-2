@@ -1,0 +1,48 @@
+## baseline lock test
+reset=0
+same Event: ERROR:  canceling statement due to lock timeout CONTEXT:  while locking tuple (0,6) in relation "events" SQL statement "SELECT 1 FROM ONLY "public"."events" x WHERE "id" OPERATOR(pg_catalog.=) $1 FOR KEY SHARE OF x"  (2059 ms)
+other Event (control): ok
+## P9 lock test + suite
+same Event: ok (526 ms)
+other Event (control): ok
+Result: PASS
+## P10 suite + M26
+Result: PASS
+M26 after P10:                               set_config                               
+M26 after P10: -----------------------------------------------------------------------
+M26 after P10:  {"sub":"00000000-0000-0000-0000-0000000000d1","role":"authenticated"}
+M26 after P10: (1 row)
+M26 after P10: 
+M26 after P10: ERROR:  permission denied for table Users
+M26 after P10: HINT:  Grant the required privileges to the current role with: GRANT UPDATE ON public."Users" TO authenticated;
+## COMBINED P1a+P2a+P4b+P6+P7d+P9+P10
+apply P1a_policy_inline_reference exit=0
+apply P2a_column_grant exit=0
+apply P4b_public_view exit=0
+apply P6_revoke_service_role exit=0
+apply P7d_trigger_only exit=0
+apply P9_no_key_update exit=0
+apply P10_users_column_grant exit=0
+# Failed test 4: "a visitor can read images of published Events only"
+# Failed test 5: "a Member cannot read images of draft Events"
+  Failed tests:  4-5
+Files=5, Tests=122,  4 wallclock secs ( 0.05 usr  0.02 sys +  0.05 cusr  0.06 csys =  0.18 CPU)
+Result: FAIL
+-- adapted media test:
+ 1..27
+ ok 1 - R1 a visitor cannot read a file in a published folder that no cover or Gallery row references
+ ok 2 - R1 control: a visitor lists only the referenced cover and Gallery photo
+ ok 3 - R1 control: the referenced cover stays readable
+ ok 4 - R2 an Administrator cannot change an Event id
+ ok 5 - R2 setup: delete the re-keyed Event (no-op when R2 is fixed)
+ ok 6 - R2 no event-media file is left without its Event
+ not ok 7 - R3 an Event without venue, cover or description cannot be published
+ not ok 8 - R4 event_listings (the one listing source) returns only published Events, even to an Administrator
+ not ok 9 - R5 cover_path cannot name a file that is not in event-media
+ ok 1 - P4b public_event_listings hides drafts from an Administrator
+ ok 2 - P4b event_listings still shows drafts to an Administrator
+C1 | 40 parallel uploads into empty folder (cap 21) | expected: <= 21 stored | actual: 21 accepted; 21 stored; refusals ["400:403:An Event folder holds at most 21 files"]
+C2 | upsert over an existing file in the full folder | expected: 200 | actual: 200 {"Key":"event-media/129f455c-31c5-4ce9-b4ec-88f7b3489204/par-0.png","Id":"b5f36670-3445
+C3 | one more new file into the full folder | expected: 4xx | actual: 400 {"statusCode":"403","error":"Unauthorized","message":"An Event folder holds at most 21 files","c
+C4 | rename inside the full folder | expected: 200 | actual: 200 {"message":"Successfully moved"}
+C5 | service_role upload into the full folder (bypasses RLS) | expected: informational | actual: 400 {"statusCode":"403","error":"Unauthorized","message":"An Event folder

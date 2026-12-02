@@ -1,0 +1,6 @@
+reset exit=0
+apply exit=0
+suite exit=0
+Result: PASS
+ ok 1 - P4b public_event_listings hides drafts from an Administrator
+ ok 2 - P4b event_listings still shows drafts to an Administrator

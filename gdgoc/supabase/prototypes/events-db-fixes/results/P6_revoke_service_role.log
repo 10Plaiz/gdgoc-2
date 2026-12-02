@@ -1,0 +1,30 @@
+### P6_revoke_service_role
+reset exit=0
+apply P6_revoke_service_role exit=0
+suite exit=0
+<repo>/gdgoc/supabase/tests/database/administrators.test.sql .. ok
+<repo>/gdgoc/supabase/tests/database/event_details.test.sql ... ok
+<repo>/gdgoc/supabase/tests/database/event_listings.test.sql .. ok
+<repo>/gdgoc/supabase/tests/database/event_media.test.sql ..... ok
+<repo>/gdgoc/supabase/tests/database/events.test.sql .......... ok
+Files=5, Tests=122,  0 wallclock secs ( 0.05 usr  0.05 sys +  0.08 cusr  0.04 csys =  0.22 CPU)
+Result: PASS
+ not ok 1 - R1 a visitor cannot read a file in a published folder that no cover or Gallery row references
+ not ok 2 - R1 control: a visitor lists only the referenced cover and Gallery photo
+ ok 3 - R1 control: the referenced cover stays readable
+ not ok 4 - R2 an Administrator cannot change an Event id
+ ok 5 - R2 setup: delete the re-keyed Event (no-op when R2 is fixed)
+ not ok 6 - R2 no event-media file is left without its Event
+ not ok 7 - R3 an Event without venue, cover or description cannot be published
+ not ok 8 - R4 event_listings (the one listing source) returns only published Events, even to an Administrator
+ not ok 9 - R5 cover_path cannot name a file that is not in event-media
+ ok 10 - R6 service_role has no execute on event_media_has_room
+ ok 11 - R6 service_role has no execute on event_media_has_event
+ ok 12 - R6 service_role has no execute on event_is_published
+ # Looks like you failed 7 tests of 12
+C1 | 40 parallel uploads into empty folder (cap 21) | expected: <= 21 stored | actual: 35 accepted; 35 stored; refusals ["400:403:new row violates row-level security policy"]
+C2 | upsert over an existing file in the full folder | expected: 200 | actual: 400 {"statusCode":"403","error":"Unauthorized","message":"new row violates row-level security policy","code":"AccessDenied"}
+C3 | one more new file into the full folder | expected: 4xx | actual: 400 {"statusCode":"403","error":"Unauthorized","message":"new row violates row-level security policy","code":"AccessDenied"}
+C4 | rename inside the full folder | expected: 200 | actual: 400 {"statusCode":"403","error":"Unauthorized","message":"new row violates row-level security policy","code":"AccessDenied"}
+C5 | service_role upload into the full folder (bypasses RLS) | expected: informational | actual: 200 {"Key":"event-media/e680696f-20f2-4aaa-a56c-0ce748be0659/svc.png","Id":"a5b16a55-ab98-4574-9b07-1367a543ad35"}
+cap-race exit=0

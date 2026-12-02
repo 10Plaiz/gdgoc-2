@@ -1,0 +1,45 @@
+Connecting to local database...
+<repo>/gdgoc/supabase/tests/database/administrators.test.sql:5: NOTICE:  extension "pgtap" already exists, skipping
+<repo>/gdgoc/supabase/tests/database/administrators.test.sql .. ok
+<repo>/gdgoc/supabase/tests/database/event_details.test.sql:5: NOTICE:  extension "pgtap" already exists, skipping
+<repo>/gdgoc/supabase/tests/database/event_details.test.sql:20: ERROR:  A published Event needs a venue, a cover image and a description
+CONTEXT:  PL/pgSQL function private.require_complete_published_event() line 5 at RAISE
+<repo>/gdgoc/supabase/tests/database/event_details.test.sql ... 
+Dubious, test returned 3 (wstat 768, 0x300)
+Failed 27/27 subtests 
+<repo>/gdgoc/supabase/tests/database/event_listings.test.sql:6: NOTICE:  extension "pgtap" already exists, skipping
+<repo>/gdgoc/supabase/tests/database/event_listings.test.sql:36: ERROR:  A published Event needs a venue, a cover image and a description
+CONTEXT:  PL/pgSQL function private.require_complete_published_event() line 5 at RAISE
+<repo>/gdgoc/supabase/tests/database/event_listings.test.sql .. 
+Dubious, test returned 3 (wstat 768, 0x300)
+Failed 20/20 subtests 
+<repo>/gdgoc/supabase/tests/database/event_media.test.sql:7: NOTICE:  extension "pgtap" already exists, skipping
+<repo>/gdgoc/supabase/tests/database/event_media.test.sql:26: ERROR:  A published Event needs a venue, a cover image and a description
+CONTEXT:  PL/pgSQL function private.require_complete_published_event() line 5 at RAISE
+<repo>/gdgoc/supabase/tests/database/event_media.test.sql ..... 
+Dubious, test returned 3 (wstat 768, 0x300)
+Failed 27/27 subtests 
+<repo>/gdgoc/supabase/tests/database/events.test.sql:6: NOTICE:  extension "pgtap" already exists, skipping
+<repo>/gdgoc/supabase/tests/database/events.test.sql:28: ERROR:  A published Event needs a venue, a cover image and a description
+CONTEXT:  PL/pgSQL function private.require_complete_published_event() line 5 at RAISE
+<repo>/gdgoc/supabase/tests/database/events.test.sql .......... 
+Dubious, test returned 3 (wstat 768, 0x300)
+Failed 34/34 subtests 
+
+Test Summary Report
+-------------------
+<repo>/gdgoc/supabase/tests/database/event_details.test.sql (Wstat: 768 (exited 3) Tests: 0 Failed: 0)
+  Non-zero exit status: 3
+  Parse errors: Bad plan.  You planned 27 tests but ran 0.
+<repo>/gdgoc/supabase/tests/database/event_listings.test.sql (Wstat: 768 (exited 3) Tests: 0 Failed: 0)
+  Non-zero exit status: 3
+  Parse errors: Bad plan.  You planned 20 tests but ran 0.
+<repo>/gdgoc/supabase/tests/database/event_media.test.sql   (Wstat: 768 (exited 3) Tests: 0 Failed: 0)
+  Non-zero exit status: 3
+  Parse errors: Bad plan.  You planned 27 tests but ran 0.
+<repo>/gdgoc/supabase/tests/database/events.test.sql        (Wstat: 768 (exited 3) Tests: 0 Failed: 0)
+  Non-zero exit status: 3
+  Parse errors: Bad plan.  You planned 34 tests but ran 0.
+Files=5, Tests=14,  1 wallclock secs ( 0.03 usr  0.02 sys +  0.05 cusr  0.03 csys =  0.13 CPU)
+Result: FAIL
+error running container: exit 1

@@ -1,0 +1,26 @@
+### P7d_trigger_only
+reset exit=0
+apply P7d_trigger_only exit=0
+suite exit=0
+<repo>/gdgoc/supabase/tests/database/administrators.test.sql .. ok
+<repo>/gdgoc/supabase/tests/database/event_details.test.sql ... ok
+<repo>/gdgoc/supabase/tests/database/event_listings.test.sql .. ok
+<repo>/gdgoc/supabase/tests/database/event_media.test.sql ..... ok
+<repo>/gdgoc/supabase/tests/database/events.test.sql .......... ok
+Files=5, Tests=122,  1 wallclock secs ( 0.06 usr  0.02 sys +  0.03 cusr  0.08 csys =  0.19 CPU)
+Result: PASS
+ not ok 1 - R1 a visitor cannot read a file in a published folder that no cover or Gallery row references
+ not ok 2 - R1 control: a visitor lists only the referenced cover and Gallery photo
+ ok 3 - R1 control: the referenced cover stays readable
+ not ok 4 - R2 an Administrator cannot change an Event id
+ ok 5 - R2 setup: delete the re-keyed Event (no-op when R2 is fixed)
+ not ok 6 - R2 no event-media file is left without its Event
+ not ok 7 - R3 an Event without venue, cover or description cannot be published
+ not ok 8 - R4 event_listings (the one listing source) returns only published Events, even to an Administrator
+ not ok 9 - R5 cover_path cannot name a file that is not in event-media
+C1 | 40 parallel uploads into empty folder (cap 21) | expected: <= 21 stored | actual: 21 accepted; 21 stored; refusals ["400:403:An Event folder holds at most 21 files"]
+C2 | upsert over an existing file in the full folder | expected: 200 | actual: 200 {"Key":"event-media/6402861a-a747-41a3-8b84-a9509094dbd7/par-0.png","Id":"6a032854-78e0-4c60-b7dd-0321cc0f310b"}
+C3 | one more new file into the full folder | expected: 4xx | actual: 400 {"statusCode":"403","error":"Unauthorized","message":"An Event folder holds at most 21 files","code":"AccessDenied"}
+C4 | rename inside the full folder | expected: 200 | actual: 200 {"message":"Successfully moved"}
+C5 | service_role upload into the full folder (bypasses RLS) | expected: informational | actual: 400 {"statusCode":"403","error":"Unauthorized","message":"An Event folder holds at most 21 files","code":"AccessDenied"}
+cap-race exit=0

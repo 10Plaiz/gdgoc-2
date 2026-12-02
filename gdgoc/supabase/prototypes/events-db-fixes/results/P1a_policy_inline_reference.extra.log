@@ -1,0 +1,14 @@
+reset exit=0
+NOTICE:  identifier "Anyone reads listed media of published Events; Administrators read all" will be truncated to "Anyone reads listed media of published Events; Administrators r"
+apply exit=0
+suite exit=1
+# Failed test 4: "a visitor can read images of published Events only"
+# Failed test 5: "a Member cannot read images of draft Events"
+  Failed tests:  4-5
+Result: FAIL
+-- adapted event_media test:
+ 1..27
+adapted ok count: 27
+ ok 1 - R1 a visitor cannot read a file in a published folder that no cover or Gallery row references
+ ok 2 - R1 control: a visitor lists only the referenced cover and Gallery photo
+ ok 3 - R1 control: the referenced cover stays readable

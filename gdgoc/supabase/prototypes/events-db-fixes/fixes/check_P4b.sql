@@ -1,0 +1,10 @@
+begin;
+create extension if not exists pgtap with schema extensions;
+select plan(2);
+insert into auth.users (id, email, aud, role) values ('00000000-0000-0000-0000-0000000000a4', 'p4b-admin@example.com', 'authenticated', 'authenticated');
+insert into public."Users" (user_id, first_name, last_name, email, is_admin) values ('00000000-0000-0000-0000-0000000000a4', 'Jane', 'Doe', 'p4b-admin@example.com', true);
+select set_config('role', 'authenticated', true), set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000a4","role":"authenticated"}', true);
+select is((select count(*)::int from public.public_event_listings where publish_status <> 'published'), 0, 'P4b public_event_listings hides drafts from an Administrator');
+select ok((select count(*) from public.event_listings where publish_status <> 'published') > 0, 'P4b event_listings still shows drafts to an Administrator');
+select * from finish();
+rollback;
