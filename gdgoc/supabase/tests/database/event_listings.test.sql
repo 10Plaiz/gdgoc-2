@@ -7,10 +7,13 @@ create extension if not exists pgtap with schema extensions;
 
 select plan(20);
 
-insert into auth.users (id, email, aud, role) values
-  ('00000000-0000-0000-0000-00000000000a', 'admin@example.com', 'authenticated', 'authenticated');
-insert into public."Users" (user_id, first_name, last_name, email, is_admin) values
-  ('00000000-0000-0000-0000-00000000000a', 'Jane', 'Doe', 'admin@example.com', true);
+-- Signing up creates each Users row (foundation trigger); the owner then
+-- makes the first Administrator.
+insert into auth.users (id, email, aud, role, raw_user_meta_data) values
+  ('00000000-0000-0000-0000-00000000000a', 'admin@example.com', 'authenticated', 'authenticated',
+   '{"first_name": "Jane", "last_name": "Doe"}');
+
+update public."Users" set is_admin = true where user_id = '00000000-0000-0000-0000-00000000000a';
 
 delete from public.events;  -- ignore seed rows
 
