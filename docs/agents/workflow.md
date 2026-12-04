@@ -39,7 +39,7 @@ Most of the team uses free plans, which have smaller context windows and usage l
 
 - Work one ticket per session. Start a fresh session (`/clear` or a new chat) between tickets; each ticket carries its own context.
 - Point the agent at the files it needs (the ticket, the relevant ADR) instead of asking it to explore the whole repo.
-- When you hit a usage limit mid-task, run `handoff` (or ask the agent to write a short summary to `.scratch/`) and continue in another tool. The rules and skills are the same in every supported agent.
+- When you hit a usage limit mid-task, run `handoff` (or ask the agent to write a short summary to `.scratch/`, and post the gist on the issue) and continue in another tool. The rules and skills are the same in every supported agent.
 
 ## Working with AI agents
 
@@ -65,7 +65,7 @@ git status -sb
 git log --oneline --graph --all -15
 gh pr list -R RedzerRiley/gdgoc-website-2526 --state open
 gh run list -R RedzerRiley/gdgoc-website-2526 --limit 5
-gh api repos/RedzerRiley/gdgoc-website-2526 -q .has_issues
+gh issue list -R RedzerRiley/gdgoc-website-2526 --assignee @me --state open
 ```
 
 Report:
@@ -73,7 +73,7 @@ Report:
 - the current branch, and how far ahead or behind it is compared with the canonical `dev`;
 - open PRs on the canonical repo;
 - recent CI results;
-- whether issues are turned on (see [`issue-tracker.md`](issue-tracker.md)).
+- the open issues assigned to you, and what is *Ready* on the Project board (see [`issue-tracker.md`](issue-tracker.md)).
 
 **This step reports only.** Pull, rebase, push or reset only when the user asks.
 
@@ -110,10 +110,10 @@ When the size is unclear, ask the user.
 **Branch.** Base every branch on the canonical `dev`. The remote's name varies: it's `upstream` in a fork and `origin` in a direct clone.
 
 ```bash
-git switch -c <type>/<short-slug> upstream/dev
+git switch -c <type>/<issue-number>-<short-slug> upstream/dev
 ```
 
-`<type>` is one of `feat`, `fix`, `ui`, `chore` or `docs`.
+`<type>` is one of `feat`, `fix`, `ui`, `chore` or `docs`. Every branch starts from an issue: find or create it first, assign yourself and move it to *In progress* on the Project board. `pr-hygiene.yml` warns on a PR whose branch breaks this pattern.
 
 **Verify.** Run these inside `gdgoc/`. Both must pass:
 
@@ -128,7 +128,7 @@ There is no test runner yet. The first ticket on the backlog is **"Set up Vitest
 gh pr create -R RedzerRiley/gdgoc-website-2526 --base dev --head <your-user>:<branch>
 ```
 
-The `pr` skill shapes the PR body. Maintainers promote `dev` to `main`.
+Start the body from `.github/pull_request_template.md` (`Closes #<issue>` and the checklist) and let the `pr` skill write the rest, then move the issue to *In review*. `close-issues-on-dev.yml` closes the issue when the PR merges. Maintainers promote `dev` to `main`.
 
 ## Origin
 
@@ -144,7 +144,7 @@ This workflow is the process the repo was set up with on 2026-11-19:
 | How agents get the skills | Committed to the repo (`.agents/skills/` + `.claude/skills/`), pinned in `skills-lock.json` |
 | Which skills are included | 17 core workflow skills, not the whole set |
 | Where the workflow is written | A short summary in `AGENTS.md`, the full version in this file |
-| Where tickets go | Local `.scratch/` until upstream issues are turned on, then GitHub issues on the canonical repo |
+| Where tickets go | GitHub issues on the canonical repo, planned on a GitHub Project used like a Jira board (switched once issues were turned on) |
 | Testing | Vitest + React Testing Library is the first ticket; lint + build are the check until then |
 | Branching | Base on the canonical `dev`, open PRs to `dev` |
 | Step 0 (review GitHub) | Required every session, report only |
