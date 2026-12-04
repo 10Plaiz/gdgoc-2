@@ -14,7 +14,7 @@ This is the website for **Google Developer Groups on Campus – Mapúa Universit
 
 Every agent follows [`docs/agents/workflow.md`](docs/agents/workflow.md). Read it before starting a task. In short:
 
-0. **Review GitHub first, every session:** fetch all remotes, then report branch status, open PRs, CI and whether issues are on. This step only reports: pull, rebase or push only when the user asks.
+0. **Review GitHub first, every session:** fetch all remotes, then report branch status, open PRs, CI and your assigned issues. This step only reports: pull, rebase or push only when the user asks.
 1. **Pick the lane by size:**
    - trivial fix: implement, then verify, then ship;
    - one session: `grill-with-docs`, then `implement`;
@@ -47,7 +47,7 @@ This site stores real students' data (names, emails, GDG IDs, campus and photos 
 - `docs/agents/`: the workflow, issue tracker, labels and domain-doc rules for agents.
 - `.agents/skills/`, `.claude/skills/`: the committed workflow skills (two identical copies, pinned in `skills-lock.json`).
 - `.gemini/settings.json`: makes the legacy Gemini CLI read `AGENTS.md`.
-- `.github/workflows/docker-build.yml`: CI.
+- `.github/`: CI workflows, issue forms, the PR template and `labels.yml` (the repo's labels).
 
 ## Stack
 
@@ -93,9 +93,11 @@ If these are missing, `client.ts` falls back to a placeholder client. Pages stil
 
 ## CI
 
-`agent-skills.yml` fails any PR where `.agents/skills/` and `.claude/skills/` differ.
-
-Every push to `main` or `dev` builds the Docker image from `gdgoc/Dockerfile` and pushes it to GitHub Container Registry (`ghcr.io/<owner>/<repo>`). Make sure `npm run build` passes before you push.
+- `agent-skills.yml`: fails any PR where `.agents/skills/` and `.claude/skills/` differ.
+- `docker-build.yml`: every push to `main` or `dev` builds and pushes the image to `ghcr.io/<owner>/<repo>`, so `npm run build` must pass first.
+- `labels.yml`: creates or updates the labels in `.github/labels.yml`.
+- `pr-hygiene.yml`: warns when a PR's branch name or `Closes #<n>` line is missing or wrong.
+- `close-issues-on-dev.yml`: closes the `Closes #<n>` issues of a PR merged into `dev` (GitHub does this only for `main`).
 
 ## Agent workflows
 
@@ -103,7 +105,7 @@ These files tell agents where issues live and how to use project docs. Any agent
 
 ### Issue tracker
 
-For now, tickets are local markdown files under `.scratch/` (gitignored) because issues are off on the canonical repo. Once they're turned on, tickets move to GitHub issues on `RedzerRiley/gdgoc-website-2526`. See [`docs/agents/issue-tracker.md`](docs/agents/issue-tracker.md).
+Tickets are GitHub issues on `RedzerRiley/gdgoc-website-2526`, planned on a Jira-style GitHub Project. No issue, no branch. See [`docs/agents/issue-tracker.md`](docs/agents/issue-tracker.md).
 
 ### Triage labels
 
