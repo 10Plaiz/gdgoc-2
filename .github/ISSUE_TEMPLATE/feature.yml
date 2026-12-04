@@ -1,0 +1,21 @@
+name: Feature
+description: New behaviour for users.
+labels: ["feature", "needs review"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What should happen
+      description: What a user sees when this is done. Use roles (member, officer, admin), not real names.
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why
+      description: The problem it solves, or the PRD section it comes from.
+  - type: textarea
+    id: done
+    attributes:
+      label: Done when
+      description: How we check that it works.

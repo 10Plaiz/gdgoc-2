@@ -1,0 +1,16 @@
+name: Epic
+description: A larger piece of work. Its tickets are sub-issues.
+labels: ["epic"]
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: Goal
+      description: What is true for users when every ticket is done.
+    validations:
+      required: true
+  - type: textarea
+    id: spec
+    attributes:
+      label: Spec
+      description: The spec, or a link to the PRD section. Add the tickets as sub-issues of this issue.

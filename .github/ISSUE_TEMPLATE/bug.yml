@@ -1,0 +1,38 @@
+name: Bug
+description: Something is broken.
+labels: ["bug", "needs review"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Privacy:** do not paste real member names, emails, GDG IDs, phone numbers or screenshots of real accounts. Use placeholders such as `Jane Doe` and `member@example.com`.
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Sign in as a member
+        2. Open /events
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened
+      description: Error messages or console output, with any personal data removed.
+    validations:
+      required: true
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy
+      options:
+        - label: This report contains no real member data.
+          required: true

@@ -1,0 +1,29 @@
+name: Labels
+
+# Creates or updates every label in .github/labels.yml. Never deletes a label.
+on:
+  push:
+    branches: ["main", "dev"]
+    paths:
+      - ".github/labels.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Create or update the labels
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -o pipefail
+          yq -r '.[] | [.name, .color, .description] | @tsv' .github/labels.yml |
+            while IFS=$'\t' read -r name color description; do
+              gh label create "$name" --color "$color" --description "$description" --force
+            done
