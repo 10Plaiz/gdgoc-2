@@ -24,6 +24,8 @@ Every agent follows [`docs/agents/workflow.md`](docs/agents/workflow.md). Read i
 2. **Verify** inside `gdgoc/`: `npm run lint` and `npm run build`. Add `npm test` once Vitest is set up.
 3. **Ship:** open a PR against the canonical `dev` (the `pr` skill writes the body), then run `retro` after larger builds.
 
+Before your first task, read *Working with AI agents* in the workflow doc. In short: review every line the agent writes, check that every table and function it uses exists, reuse shared code instead of copying it, and prove that checks pass instead of claiming they do.
+
 The skills are committed in `.agents/skills/` (Codex, OpenCode, Antigravity, Cursor, Copilot) and `.claude/skills/` (Claude Code), as two identical copies. [`docs/agents/workflow.md`](docs/agents/workflow.md) lists what each agent reads and how to work on a free tier. If your agent can't run skills, open `.agents/skills/<name>/SKILL.md` and follow it.
 
 ## Privacy and safety (required)
