@@ -1,0 +1,27 @@
+name: PR hygiene
+
+# Warns, without failing, when a PR to dev breaks the branch or issue-link convention
+# in docs/agents/workflow.md. Runs on pull_request so its check sits on the PR's head commit.
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+    branches: [dev]
+
+permissions: {}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check the branch name and the closing issue reference
+        env:
+          BRANCH: ${{ github.head_ref }}
+          BODY: ${{ github.event.pull_request.body }}
+        run: |
+          if ! [[ $BRANCH =~ ^(feat|fix|ui|chore|docs)/[0-9]+-[a-z0-9]+(-[a-z0-9]+)*$ ]]; then
+            echo "::warning title=Branch name::Name the branch <feat|fix|ui|chore|docs>/<issue-number>-<slug>, for example feat/42-event-gallery."
+          fi
+          # Same keyword pattern as close-issues-on-dev.yml.
+          if ! grep -qiE '(^|[^[:alnum:]_])(close[sd]?|fix(e[sd])?|resolve[sd]?):?[[:space:]]+#[0-9]+' <<< "$BODY"; then
+            echo "::warning title=No closing issue::Add \"Closes #<issue-number>\" to the PR body. close-issues-on-dev.yml closes that issue when the PR merges into dev."
+          fi
