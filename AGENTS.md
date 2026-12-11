@@ -2,7 +2,7 @@
 
 Instructions for AI coding agents (Claude Code, Codex, OpenCode, Antigravity, Cursor, Copilot and others) and for people working on this repo.
 
-This is the website for **Google Developer Groups on Campus – Mapúa University** (GDGoC Mapúa). **What to build:** the current Sprint 1 requirements are in [`resource/documentation/PRD/NEW/`](resource/documentation/PRD/NEW/). They take priority over the earlier [`GDGoC Website Plan.md`](resource/documentation/GDGoC%20Website%20Plan.md). **How it's built:** [`docs/proposals/0001`](docs/proposals/0001-freedom-wall-and-events.md) and the ADRs in [`docs/adr/`](docs/adr/). Domain terms are in [`GLOSSARY.md`](GLOSSARY.md).
+This is the website for **Google Developer Groups on Campus – Mapúa University** (GDGoC Mapúa). **What to build:** the current Sprint 1 requirements are in [`resource/documentation/PRD/NEW/`](resource/documentation/PRD/NEW/). **How it's built:** [`docs/proposals/0001`](docs/proposals/0001-freedom-wall-and-events.md) and the ADRs in [`docs/adr/`](docs/adr/). Domain terms are in [`GLOSSARY.md`](GLOSSARY.md).
 
 ## Repository
 

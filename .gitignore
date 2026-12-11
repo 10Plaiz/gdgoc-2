@@ -41,6 +41,8 @@ next-env.d.ts
 .agents/skills/
 .claude/
 skills-lock.json
+# internal planning doc (kept local, excluded from PRs)
+resource/documentation/GDGoC Website Plan.md
 .env.*
 !.env.example
 *.pem
