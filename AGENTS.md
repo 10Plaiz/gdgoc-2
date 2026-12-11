@@ -9,6 +9,7 @@ This is the website for **Google Developer Groups on Campus – Mapúa Universit
 - Canonical repo: [`RedzerRiley/gdgoc-website-2526`](https://github.com/RedzerRiley/gdgoc-website-2526). Contributors work in forks and open PRs against it.
 - Branches: `main` (production) and `dev` (integration). Base new work on the canonical `dev` and open PRs against `dev`. Maintainers promote `dev` to `main`.
 - Remote names depend on how the repo was cloned. In a fork, `origin` is usually the fork and `upstream` is the canonical repo; in a direct clone, `origin` is the canonical repo. Check `git remote -v` before you push.
+- **Single local checkout only:** Do all work inside this single repository folder. Do not create extra `git worktree`s, sibling clones, or temp scratchpad checkouts. Switch branches in place, push to `origin`, and open PRs against `upstream/dev`.
 
 ## Workflow (required)
 

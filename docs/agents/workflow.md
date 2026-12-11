@@ -4,7 +4,7 @@ The process every agent follows in this repo, whether it's Claude Code, Codex, O
 
 ## Supported agents
 
-Every agent needs two things: the project rules in `AGENTS.md` (privacy, secrets, workflow) and the skills. Checked against each tool's documentation on 2026-11-21:
+Every agent needs two things: the project rules in `AGENTS.md` (privacy, secrets, workflow) and the skills. Checked against each tool's documentation and local CLI probes on 2026-12-11:
 
 | Agent | Reads the rules from | Reads the skills from | Setup |
 | --- | --- | --- | --- |
@@ -18,7 +18,7 @@ Every agent needs two things: the project rules in `AGENTS.md` (privacy, secrets
 
 Gemini CLI was replaced by Antigravity CLI in June 2026. Prefer Antigravity; `.gemini/settings.json` only keeps the old CLI working.
 
-Agents that read both skill folders see each skill twice. The copies are identical, so either one works.
+OpenCode deduplicates skills by name (preferring `.agents/skills/`). Other agents that read both skill folders may list each skill twice; because the copies are identical, either one works.
 
 ## Using the skills
 
@@ -26,9 +26,9 @@ The skills live in two identical copies, `.agents/skills/` and `.claude/skills/`
 
 To run a skill:
 
-- **Your agent supports skills:** invoke it by name, for example `/grill-with-docs` in Claude Code, or "use the grill-with-docs skill".
-- **Your agent doesn't support skills:** open `.agents/skills/<name>/SKILL.md` and follow it as instructions. When a skill says "call the Skill tool with X", open X's `SKILL.md` the same way.
-- **Your agent can't start sub-agents:** `code-review` and `implement-spec` run sub-agents in parallel. Run each part one after another instead, each in a fresh session, and combine the reports yourself.
+- **Your agent supports skills:** invoke it by name, for example `/grill-with-docs` in Claude Code, or "use the grill-with-docs skill". Note that 11 of the 17 skills set `disable-model-invocation: true`, which Claude Code, Antigravity, Cursor and VS Code Copilot honor (manual invocation only), while OpenCode and Codex ignore that frontmatter key unless restricted in their own config (`opencode.json` or `agents/openai.yaml`).
+- **Your agent doesn't support skills:** open `.agents/skills/<name>/SKILL.md` and follow it as instructions. When a skill says "call the Skill tool with X", open X's `SKILL.md` the same way. When a skill mentions `CLAUDE.md` (for example `retro`), read and update `AGENTS.md` instead.
+- **Your agent can't start sub-agents (or you want to stay in one folder):** `code-review` and `implement-spec` run sub-agents in parallel, and `implement-spec` spawns per-ticket `git worktree`s. To stay in a single local checkout without worktrees, run `implement` one ticket at a time in place and run `code-review` parts sequentially.
 - **Unsure which skill fits:** open `ask-matt`. It maps every skill to the situation it's for.
 
 The skills are pinned in `skills-lock.json`. Update them with `npx skills update -p`, copy the result into both folders, and commit both. `docs/agents/` is already configured, so `setup-matt-pocock-skills` only needs to be re-run to switch issue trackers.
@@ -107,7 +107,7 @@ When the size is unclear, ask the user.
 
 ## Branch, verify, ship
 
-**Branch.** Base every branch on the canonical `dev`. The remote's name varies: it's `upstream` in a fork and `origin` in a direct clone.
+**Branch.** Work in a single local checkout folder—do not create extra `git worktree`s, sibling folders or temp checkouts. Base every branch on the canonical `dev` (in a fork, `origin` is your fork and `upstream` is the canonical repo):
 
 ```bash
 git switch -c <type>/<issue-number>-<short-slug> upstream/dev
@@ -146,7 +146,7 @@ This workflow is the process the repo was set up with on 2026-11-19:
 | Where the workflow is written | A short summary in `AGENTS.md`, the full version in this file |
 | Where tickets go | GitHub issues on the canonical repo, planned on a GitHub Project used like a Jira board (switched once issues were turned on) |
 | Testing | Vitest + React Testing Library is the first ticket; lint + build are the check until then |
-| Branching | Base on the canonical `dev`, open PRs to `dev` |
+| Branching | Single local checkout (no extra worktrees); base on canonical `dev`, push to `origin`, open PRs to `upstream/dev` |
 | Step 0 (review GitHub) | Required every session, report only |
 | Small changes | A fast lane: spec and tickets only for multi-session builds |
 
