@@ -22,7 +22,7 @@ Every agent follows [`docs/agents/workflow.md`](docs/agents/workflow.md). Read i
    - several sessions: `grill-with-docs`, then `to-spec`, then `to-tickets`, then `implement` for each ticket;
    - a bug: `diagnosing-bugs`;
    - someone else's raw issue: `triage`.
-2. **Verify** inside `gdgoc/`: `npm run lint` and `npm run build`. Add `npm test` once Vitest is set up.
+2. **Verify** inside `gdgoc/`: `npm test`, `npm run lint`, and `npm run build`.
 3. **Ship:** open a PR against the canonical `dev` (the `pr` skill writes the body), then run `retro` after larger builds.
 
 Before your first task, read *Working with AI agents* in the workflow doc. In short: review every line the agent writes, check that every table and function it uses exists, reuse shared code instead of copying it, and prove that checks pass instead of claiming they do.
@@ -63,13 +63,13 @@ Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS v4, Supabase (auth, 
 ## Commands (inside `gdgoc/`)
 
 ```bash
-npm install     # first time
-npm run dev     # dev server on http://localhost:3000
-npm run build   # production build: run this to check your changes
-npm run lint    # ESLint
+npm install        # first time
+npm run dev        # dev server on http://localhost:3000
+npm test           # Vitest + React Testing Library (single run)
+npm run test:watch # Vitest in watch mode
+npm run build      # production build: run this to check your changes
+npm run lint       # ESLint
 ```
-
-There is no test suite yet.
 
 ## App structure (`gdgoc/src/app/`)
 

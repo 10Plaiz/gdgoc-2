@@ -122,12 +122,11 @@ git switch -c <type>/<issue-number>-<short-slug> upstream/dev
 
 `<type>` is one of `feat`, `fix`, `ui`, `chore` or `docs`. Every branch starts from an issue: find or create it first, assign yourself and move it to *In progress* on the Project board. `pr-hygiene.yml` warns on a PR whose branch breaks this pattern.
 
-**Verify.** Run these inside `gdgoc/`. Both must pass:
+**Verify.** Run these inside `gdgoc/`. All three must pass:
 
+- `npm test`
 - `npm run lint`
 - `npm run build`
-
-There is no test runner yet. The first ticket on the backlog is **"Set up Vitest + React Testing Library"**. Until it lands, `tdd` steps fall back to Verify. Once it lands, add `npm test` to this list.
 
 **Ship.** First, run the privacy check in `AGENTS.md` → *Privacy and safety*: no secrets and no real personal data in the diff. Then push to your fork and open a PR against the canonical `dev`:
 
@@ -152,7 +151,7 @@ This workflow is the process the repo was set up with on 2026-11-19:
 | Which skills are included | 17 core workflow skills, not the whole set |
 | Where the workflow is written | A short summary in `AGENTS.md`, the full version in this file |
 | Where tickets go | GitHub issues on the canonical repo, planned on a GitHub Project used like a Jira board (switched once issues were turned on) |
-| Testing | Vitest + React Testing Library is the first ticket; lint + build are the check until then |
+| Testing | Vitest + React Testing Library (`npm test`), alongside `npm run lint` and `npm run build` |
 | Branching | Single local checkout (no extra worktrees); base on canonical `dev`, push to `origin`, open PRs to `upstream/dev` |
 | Step 0 (review GitHub) | Required every session, report only |
 | Small changes | A fast lane: spec and tickets only for multi-session builds |
