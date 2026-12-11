@@ -22,12 +22,13 @@ If another local Supabase project already uses ports 54320–54329, stop it firs
 
 ## The foundation
 
-These two migrations come before any feature. Feature migrations use what they create and never redefine it.
+These three migrations come before any feature. Feature migrations use what they create and never redefine it.
 
 | Migration | Adds |
 | --- | --- |
 | `…_foundation.sql` | `private` schema, the shared `set_updated_at()` trigger, `private.is_public()` (which Publish status is public) |
-| `…_administrators.sql` | `Users` baseline and RLS, the sign-up trigger that creates each Member's `Users` row, `private.is_admin()`, a trigger so only Administrators can change `is_admin` |
+| `…_administrators.sql` | `Users` baseline and RLS, the sign-up trigger that creates each Member's `Users` row, `private.is_admin()`, a trigger so only Administrators can change `is_admin` or `gdg_id` |
+| `…_notifications.sql` | `notifications` table, RLS, and read-status RPCs shared across features |
 
 When you write a feature migration:
 
@@ -41,7 +42,7 @@ When you write a feature migration:
 
 The migrations have only run on local databases so far. Check these in the dashboard first. The project is being recreated under an organisation account (PRD §5.5), and a fresh project avoids most of them.
 
-- **`Users` columns:** the table already exists in production. `…_administrators.sql` stops with an error if it lacks a column the app uses or `is_admin` isn't a boolean. It also clears blank GDG IDs to NULL and adds a unique constraint on `gdg_id`, which fails if two rows share a real one; clean those up first.
+- **`Users` columns:** the table already exists in production. `…_administrators.sql` stops with an error if any required column (`user_id` uuid, `first_name`/`last_name`/`gdg_id`/`email`/`campus` text, `is_admin` boolean) is missing or has the wrong type. It also clears blank GDG IDs to NULL, adds a unique constraint on `gdg_id` (which fails if two rows share a real one; clean those up first), and locks `gdg_id` to Administrators after sign-up.
 - **`Users` policies:** the migration drops every live policy on `Users` before creating its own, so an older broad policy can't widen access. Unless this is the fresh project from PRD §5.5, dump them first and keep the output:
 
   ```sql
@@ -49,7 +50,7 @@ The migrations have only run on local databases so far. Check these in the dashb
   from pg_policies where schemaname = 'public' and tablename = 'Users';
   ```
 
-- **Email confirmation:** leave it on (hosted projects start with it on). Sign-up doesn't need a session: a trigger on `auth.users` creates the `Users` row from the sign-up form. Users created from the dashboard get a row too, with blank names. If the live project already has a trigger on `auth.users` that creates `Users` rows, drop it, or every sign-up fails on the duplicate row.
+- **Email confirmation:** leave it on (hosted projects start with it on, and local `config.toml` also enables it). Sign-up doesn't need a session: a trigger on `auth.users` creates the `Users` row from the sign-up form. Users created from the dashboard get a row too, with blank names. If the live project already has a trigger on `auth.users` that creates `Users` rows, drop it, or every sign-up fails on the duplicate row.
 
 ## Make the first Administrator
 
