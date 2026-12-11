@@ -75,25 +75,33 @@ export default function EventsPage() {
   }
 
   useEffect(() => {
+    let cancelled = false;
     const saved = localStorage.getItem(EVENTS_DEMO_STORAGE_KEY);
     if (!saved) return;
 
-    try {
-      const parsed = JSON.parse(saved) as {
-        currentEvent?: EventItem;
-        previousEvents?: EventItem[];
-      };
+    void Promise.resolve().then(() => {
+      if (cancelled) return;
+      try {
+        const parsed = JSON.parse(saved) as {
+          currentEvent?: EventItem;
+          previousEvents?: EventItem[];
+        };
 
-      if (parsed.currentEvent) {
-        setCurrentEvent(parsed.currentEvent);
-      }
+        if (parsed.currentEvent) {
+          setCurrentEvent(parsed.currentEvent);
+        }
 
-      if (Array.isArray(parsed.previousEvents) && parsed.previousEvents.length > 0) {
-        setPreviousEvents(parsed.previousEvents);
+        if (Array.isArray(parsed.previousEvents) && parsed.previousEvents.length > 0) {
+          setPreviousEvents(parsed.previousEvents);
+        }
+      } catch {
+        localStorage.removeItem(EVENTS_DEMO_STORAGE_KEY);
       }
-    } catch {
-      localStorage.removeItem(EVENTS_DEMO_STORAGE_KEY);
-    }
+    });
+
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   function openEditor(scope: EditScope) {

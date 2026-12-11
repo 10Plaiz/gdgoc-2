@@ -188,12 +188,37 @@ export default function AboutPage() {
   };
 
   useEffect(() => {
-    fetchData(); 
+    let active = true;
+    const loadData = async () => {
+      const { data: officersData, error: officersError } = await supabase.from('Officers').select('*');
+      if (!active) return;
+      if (officersData) setOfficers(officersData);
+      if (officersError) console.error("Error fetching officers:", officersError);
+
+      const { data: sessionData } = await supabase.auth.getSession();
+      if (!active) return;
+      if (sessionData?.session) {
+        const { data: userData } = await supabase
+          .from('Users')
+          .select('is_admin')
+          .eq('user_id', sessionData.session.user.id)
+          .single();
+
+        if (active && userData?.is_admin) {
+          setIsAdmin(true);
+        }
+      }
+    };
+
+    void loadData();
 
     const id = setInterval(() => {
       setCurrent((prev) => (prev + 1) % carouselImages.length);
     }, 5000);
-    return () => clearInterval(id);
+    return () => {
+      active = false;
+      clearInterval(id);
+    };
   }, []);
 
   // UI CONFIGURATION FOR TEAMS

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { supabase } from "../../utils/supabase/client";
 export type Officer = {
   officer_id?: number;
@@ -22,27 +22,24 @@ interface OfficerModalProps {
 }
 
 export default function OfficerModal({ isOpen, onClose, onRefresh, existingOfficer }: OfficerModalProps) {
+  const emptyOfficer: Officer = {
+    first_name: "", last_name: "", middle_initial: "", suffix: "", position: "", department: "", image: ""
+  };
+
   // Pre-fill the form if we are editing, otherwise start blank
-  const [formData, setFormData] = useState<Officer>(
-    existingOfficer || {
-      first_name: "", last_name: "", middle_initial: "", suffix: "", position: "", department: "", image: ""
-    }
-  );
+  const [formData, setFormData] = useState<Officer>(existingOfficer || emptyOfficer);
 
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [loading, setLoading] = useState(false);
+  const [prevProps, setPrevProps] = useState({ isOpen, existingOfficer });
 
-  // ADD THIS NEW USE-EFFECT BLOCK:
-  useEffect(() => {
+  if (prevProps.isOpen !== isOpen || prevProps.existingOfficer !== existingOfficer) {
+    setPrevProps({ isOpen, existingOfficer });
     if (isOpen) {
-      setFormData(
-        existingOfficer || {
-          first_name: "", last_name: "", middle_initial: "", suffix: "", position: "", department: "", image: ""
-        }
-      );
+      setFormData(existingOfficer || emptyOfficer);
       setImageFile(null); // Clears out any file selected from a previous edit
     }
-  }, [isOpen, existingOfficer]);
+  }
 
   if (!isOpen) return null;
 

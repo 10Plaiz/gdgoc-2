@@ -63,12 +63,11 @@ Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS v4, Supabase (auth, 
 ## Commands (inside `gdgoc/`)
 
 ```bash
-npm install        # first time
-npm run dev        # dev server on http://localhost:3000
-npm test           # Vitest + React Testing Library (single run)
-npm run test:watch # Vitest in watch mode
-npm run build      # production build: run this to check your changes
-npm run lint       # ESLint
+npm install   # first time
+npm run dev   # dev server on http://localhost:3000
+npm test      # Vitest + React Testing Library (single run)
+npm run build # production build: run this to check your changes
+npm run lint  # ESLint
 ```
 
 ## App structure (`gdgoc/src/app/`)
@@ -101,6 +100,7 @@ If these are missing, `client.ts` falls back to a placeholder client. Pages stil
 ## CI
 
 - `docker-build.yml`: every push to `main` or `dev` builds and pushes the image to `ghcr.io/<owner>/<repo>`, so `npm run build` must pass first.
+- `test.yml`: runs `npm test`, `npm run lint`, and `npm run build` inside `gdgoc/` on pushes and PRs to `main` and `dev`.
 - `labels.yml`: creates or updates the labels in `.github/labels.yml`.
 - `pr-hygiene.yml`: warns when a PR's branch name or `Closes #<n>` line is missing or wrong.
 - `close-issues-on-dev.yml`: closes the `Closes #<n>` issues of a PR merged into `dev` (GitHub does this only for `main`).
