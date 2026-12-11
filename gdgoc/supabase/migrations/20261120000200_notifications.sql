@@ -68,7 +68,7 @@ create or replace function public.mark_notification_read(
 )
 returns boolean
 language plpgsql
-security definer
+security invoker
 set search_path = ''
 as $$
 declare
@@ -91,7 +91,7 @@ $$;
 create or replace function public.mark_all_notifications_read()
 returns integer
 language plpgsql
-security definer
+security invoker
 set search_path = ''
 as $$
 declare

@@ -4,7 +4,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(22);
+select plan(26);
 
 insert into auth.users (id, email, aud, role, raw_user_meta_data) values
   ('00000000-0000-0000-0000-0000000000b1', 'member@example.com', 'authenticated', 'authenticated',
@@ -41,6 +41,10 @@ select ok(not has_table_privilege('authenticated', 'public.notifications', 'inse
           'authenticated has no insert privilege on notifications');
 select ok(not has_table_privilege('authenticated', 'public.notifications', 'delete'),
           'authenticated has no delete privilege on notifications');
+select ok(not has_function_privilege('anon', 'public.mark_notification_read(uuid)', 'execute'),
+          'anon cannot execute mark_notification_read');
+select ok(not has_function_privilege('anon', 'public.mark_all_notifications_read()', 'execute'),
+          'anon cannot execute mark_all_notifications_read');
 
 -- ---------------------------------------------------------------------------
 -- RLS and column-level update restrictions
@@ -65,6 +69,19 @@ select throws_ok(
 select throws_ok(
   $$ update public.notifications set recipient_id = '00000000-0000-0000-0000-0000000000b2' where id = '00000000-0000-0000-0000-000000000101' $$,
   '42501', null, 'a Member cannot update notification recipient_id');
+
+-- Direct read_at updates respect RLS: own row updates, another Member's row does not.
+select lives_ok(
+  $$ update public.notifications set read_at = now() where id = '00000000-0000-0000-0000-000000000101' $$,
+  'a Member can update read_at on their own notification directly');
+update public.notifications set read_at = now() where id = '00000000-0000-0000-0000-000000000103';
+reset role;
+select is((select read_at from public.notifications where id = '00000000-0000-0000-0000-000000000103'),
+          null,
+          'a Member cannot directly update read_at on another Member''s notification');
+-- Reset own notification to unread before testing mark_notification_read.
+update public.notifications set read_at = null where id = '00000000-0000-0000-0000-000000000101';
+select pg_temp.act_as('00000000-0000-0000-0000-0000000000b1');
 
 -- ---------------------------------------------------------------------------
 -- mark_notification_read
