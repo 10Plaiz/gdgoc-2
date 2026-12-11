@@ -35,17 +35,22 @@ do $$
 declare
   problems text;
 begin
-  select string_agg(required.column_name || coalesce(' (must be ' || required.data_type || ')', ''), ', ')
+  select string_agg(required.column_name || ' (' || required.data_type || ')', ', ')
     into problems
   from (values
-    ('user_id', null), ('first_name', null), ('last_name', null), ('gdg_id', null),
-    ('email', null), ('campus', null), ('is_admin', 'boolean')
+    ('user_id', 'uuid'),
+    ('first_name', 'text'),
+    ('last_name', 'text'),
+    ('gdg_id', 'text'),
+    ('email', 'text'),
+    ('campus', 'text'),
+    ('is_admin', 'boolean')
   ) as required(column_name, data_type)
   where not exists (
     select 1 from information_schema.columns c
     where c.table_schema = 'public' and c.table_name = 'Users'
       and c.column_name = required.column_name
-      and c.data_type = coalesce(required.data_type, c.data_type)
+      and c.data_type = required.data_type
   );
 
   if problems is not null then
@@ -119,18 +124,19 @@ create policy "Members edit their own row; Administrators edit all"
 -- Start from nothing: Supabase's default privileges include TRUNCATE, which
 -- skips RLS. Visitors get no access; Members get only what the policies allow.
 -- email is a copy of auth.users.email made at sign-up, so no Member edits it.
--- is_admin stays in the grant so Administrators can change it from /admin;
--- the guard trigger below stops everyone else.
+-- is_admin and gdg_id stay in the grant so Administrators can change them
+-- from /admin; the guard trigger below stops everyone else.
 revoke all on public."Users" from anon, authenticated;
 grant select on public."Users" to authenticated;
 grant update (first_name, last_name, gdg_id, campus, is_admin) on public."Users" to authenticated;
 
 -- ---------------------------------------------------------------------------
--- Guard the Administrator flag.
+-- Guard the Administrator flag and GDG ID.
 -- RLS can't restrict a single column, so a trigger refuses any request from
--- the website (roles anon and authenticated) that sets or changes is_admin
--- unless the caller is already an Administrator. The project owner creates the
--- first Administrator from the SQL editor, where no website role applies.
+-- the website (roles anon and authenticated) that sets or changes is_admin,
+-- or changes gdg_id after sign-up, unless the caller is already an
+-- Administrator. The project owner creates the first Administrator from the
+-- SQL editor, where no website role applies.
 --
 -- Every other current_user skips the check: the SQL editor (postgres), the
 -- service role, and any security definer function owned by postgres, because
@@ -161,6 +167,13 @@ begin
      and new.is_admin is distinct from old.is_admin
      and not private.is_admin() then
     raise exception 'Only an Administrator can grant or revoke the Administrator role'
+      using errcode = '42501';
+  end if;
+
+  if tg_op = 'UPDATE'
+     and new.gdg_id is distinct from old.gdg_id
+     and not private.is_admin() then
+    raise exception 'Only an Administrator can change a Member''s GDG ID'
       using errcode = '42501';
   end if;
 
@@ -206,7 +219,8 @@ begin
     nullif(btrim(new.raw_user_meta_data ->> 'gdg_id'), ''),
     coalesce(new.email, ''),
     nullif(btrim(new.raw_user_meta_data ->> 'campus'), '')
-  );
+  )
+  on conflict (user_id) do nothing;
   return new;
 end;
 $$;

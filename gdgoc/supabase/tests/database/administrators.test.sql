@@ -6,7 +6,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(19);
+select plan(21);
 
 -- Signing up inserts into auth.users with the form as metadata; the trigger
 -- creates each Users row.
@@ -110,10 +110,18 @@ select throws_ok(
   $$ update public."Users" set email = 'someone-else@example.com' where user_id = '00000000-0000-0000-0000-00000000000b' $$,
   '42501', null, 'a Member cannot change the email on their Users row');
 
+select throws_ok(
+  $$ update public."Users" set gdg_id = '99999' where user_id = '00000000-0000-0000-0000-00000000000b' $$,
+  '42501', null, 'a Member cannot change their own GDG ID');
+
 select pg_temp.act_as('00000000-0000-0000-0000-00000000000a');
 select lives_ok(
   $$ update public."Users" set is_admin = true where user_id = '00000000-0000-0000-0000-00000000000b' $$,
   'an Administrator can grant the Administrator role');
+
+select lives_ok(
+  $$ update public."Users" set gdg_id = '25099' where user_id = '00000000-0000-0000-0000-00000000000b' $$,
+  'an Administrator can change a Member''s GDG ID');
 
 -- ---------------------------------------------------------------------------
 -- Revoking
