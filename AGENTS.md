@@ -27,7 +27,13 @@ Every agent follows [`docs/agents/workflow.md`](docs/agents/workflow.md). Read i
 
 Before your first task, read *Working with AI agents* in the workflow doc. In short: review every line the agent writes, check that every table and function it uses exists, reuse shared code instead of copying it, and prove that checks pass instead of claiming they do.
 
-The skills are committed in `.agents/skills/` (Codex, OpenCode, Antigravity, Cursor, Copilot) and `.claude/skills/` (Claude Code), as two identical copies. [`docs/agents/workflow.md`](docs/agents/workflow.md) lists what each agent reads and how to work on a free tier. If your agent can't run skills, open `.agents/skills/<name>/SKILL.md` and follow it.
+The workflow skills come from [`mattpocock/skills`](https://github.com/mattpocock/skills) and are installed locally per contributor (`.agents/skills/`, `.claude/`, and `skills-lock.json` are gitignored so agents can duplicate or add skills freely without dirtying git). Install the 17 core skills for all supported agents from the repo root:
+
+```bash
+npx skills add mattpocock/skills --agent '*' --copy -y --skill ask-matt code-review diagnosing-bugs domain-modeling grill-with-docs grilling handoff implement implement-spec pr prototype retro setup-matt-pocock-skills tdd to-spec to-tickets triage
+```
+
+[`docs/agents/workflow.md`](docs/agents/workflow.md) lists what each agent reads and how to work on a free tier. If your agent can't run skills, open `.agents/skills/<name>/SKILL.md` and follow it.
 
 ## Privacy and safety (required)
 
@@ -46,9 +52,9 @@ This site stores real students' data (names, emails, GDG IDs, campus and photos 
 - `resource/documentation/`: planning and tech-stack docs (for reading only, not code). `PRD/NEW/` holds the current requirements; `PRD/OLD/` keeps earlier versions.
 - `CODING_STANDARDS.md`: the rules `code-review` enforces.
 - `docs/agents/`: the workflow, issue tracker, labels and domain-doc rules for agents.
-- `.agents/skills/`, `.claude/skills/`: the committed workflow skills (two identical copies, pinned in `skills-lock.json`).
-- `.gemini/settings.json`: makes the legacy Gemini CLI read `AGENTS.md`.
-- `.github/`: CI workflows, issue forms, the PR template and `labels.yml` (the repo's labels).
+- `.agents/skills/`, `.claude/`, `skills-lock.json`: gitignored local skill installs (duplicates between `.agents/skills/` and `.claude/skills/` are expected so every agent finds them).
+- `CLAUDE.md`, `.github/copilot-instructions.md`, `.gemini/settings.json`: thin pointers so Claude Code, GitHub Copilot, and legacy Gemini CLI all read `AGENTS.md`.
+- `.github/`: CI workflows, issue forms, the PR template, Copilot instructions, and `labels.yml` (the repo's labels).
 
 ## Stack
 
@@ -94,7 +100,6 @@ If these are missing, `client.ts` falls back to a placeholder client. Pages stil
 
 ## CI
 
-- `agent-skills.yml`: fails any PR where `.agents/skills/` and `.claude/skills/` differ.
 - `docker-build.yml`: every push to `main` or `dev` builds and pushes the image to `ghcr.io/<owner>/<repo>`, so `npm run build` must pass first.
 - `labels.yml`: creates or updates the labels in `.github/labels.yml`.
 - `pr-hygiene.yml`: warns when a PR's branch name or `Closes #<n>` line is missing or wrong.

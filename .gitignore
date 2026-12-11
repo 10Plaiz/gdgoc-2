@@ -37,6 +37,10 @@ next-env.d.ts
 
 # agent issue tracker (local mode, per contributor)
 .scratch/
+# AI agent skills and local tool folders (installed locally per contributor; see docs/agents/workflow.md)
+.agents/skills/
+.claude/
+skills-lock.json
 .env.*
 !.env.example
 *.pem

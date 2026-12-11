@@ -1,6 +1,6 @@
 # Workflow
 
-The process every agent follows in this repo, whether it's Claude Code, Codex, OpenCode, Antigravity, Cursor, Copilot or any other. It is built on [Matt Pocock's skills](https://github.com/mattpocock/skills), which are committed to the repo.
+The process every agent follows in this repo, whether it's Claude Code, Codex, OpenCode, Antigravity, Cursor, GitHub Copilot, Windsurf, Cline or any other `AGENTS.md`-compatible tool. It is built on [Matt Pocock's skills](https://github.com/mattpocock/skills), which each contributor installs locally (gitignored).
 
 ## Supported agents
 
@@ -8,21 +8,30 @@ Every agent needs two things: the project rules in `AGENTS.md` (privacy, secrets
 
 | Agent | Reads the rules from | Reads the skills from | Setup |
 | --- | --- | --- | --- |
-| Codex | `AGENTS.md` | `.agents/skills/` | None |
-| OpenCode | `AGENTS.md` | `.agents/skills/` and `.claude/skills/` | None |
-| Antigravity (IDE and CLI) | `AGENTS.md` | `.agents/skills/` | None |
-| Cursor | `AGENTS.md` | `.agents/skills/` and `.claude/skills/` | None |
-| GitHub Copilot | `AGENTS.md` | `.agents/skills/` and `.claude/skills/` | None |
-| Claude Code | `CLAUDE.md`, which imports `AGENTS.md` | `.claude/skills/` | None |
-| Gemini CLI (legacy) | `AGENTS.md`, via `.gemini/settings.json` | `.agents/skills/` | Folder trust: if you turned on Trusted Folders, trust this repo, or Gemini CLI ignores `.gemini/settings.json` and misses the rules |
+| Codex | `AGENTS.md` | `.agents/skills/` | Run the install command below |
+| OpenCode | `AGENTS.md` | `.agents/skills/` and `.claude/skills/` | Run the install command below |
+| Antigravity (IDE and CLI) | `AGENTS.md` | `.agents/skills/` | Run the install command below |
+| Cursor | `AGENTS.md` | `.agents/skills/` and `.claude/skills/` | Run the install command below |
+| GitHub Copilot (VS Code, CLI, web) | `AGENTS.md` and `.github/copilot-instructions.md` | `.agents/skills/` and `.claude/skills/` | Run the install command below |
+| Claude Code | `CLAUDE.md`, which imports `AGENTS.md` | `.claude/skills/` | Run the install command below |
+| Gemini CLI (legacy) | `AGENTS.md`, via `.gemini/settings.json` | `.agents/skills/` | Trust this folder if Trusted Folders is enabled, then run the install command below |
+| Other `AGENTS.md` tools (Windsurf, Cline, Roo Code, Zed, etc.) | `AGENTS.md` | `.agents/skills/` (or read `SKILL.md` directly) | Run the install command below |
 
 Gemini CLI was replaced by Antigravity CLI in June 2026. Prefer Antigravity; `.gemini/settings.json` only keeps the old CLI working.
 
-OpenCode deduplicates skills by name (preferring `.agents/skills/`). Other agents that read both skill folders may list each skill twice; because the copies are identical, either one works.
+OpenCode deduplicates skills by name (preferring `.agents/skills/`). Other agents that read both skill folders may list each skill twice; duplicating them locally is intentional so every agent finds the skills without extra config.
 
-## Using the skills
+## Installing and using the skills
 
-The skills live in two identical copies, `.agents/skills/` and `.claude/skills/`, because Claude Code reads only the second. CI fails if the two copies differ (`.github/workflows/agent-skills.yml`).
+`.agents/skills/`, `.claude/`, and `skills-lock.json` are **gitignored** so contributors can install, duplicate, or add personal skills locally without polluting git or triggering merge conflicts.
+
+Run this once from the repo root to download the 17 core workflow skills for all supported agents:
+
+```bash
+npx skills add mattpocock/skills --agent '*' --copy -y --skill ask-matt code-review diagnosing-bugs domain-modeling grill-with-docs grilling handoff implement implement-spec pr prototype retro setup-matt-pocock-skills tdd to-spec to-tickets triage
+```
+
+*(Want the full `mattpocock/skills` catalog instead? Run `npx skills add mattpocock/skills --all --copy`. Update anytime with `npx skills update -p`.)* `docs/agents/` is already configured, so `setup-matt-pocock-skills` only needs to be re-run to switch issue trackers.
 
 To run a skill:
 
@@ -30,8 +39,6 @@ To run a skill:
 - **Your agent doesn't support skills:** open `.agents/skills/<name>/SKILL.md` and follow it as instructions. When a skill says "call the Skill tool with X", open X's `SKILL.md` the same way. When a skill mentions `CLAUDE.md` (for example `retro`), read and update `AGENTS.md` instead.
 - **Your agent can't start sub-agents (or you want to stay in one folder):** `code-review` and `implement-spec` run sub-agents in parallel, and `implement-spec` spawns per-ticket `git worktree`s. To stay in a single local checkout without worktrees, run `implement` one ticket at a time in place and run `code-review` parts sequentially.
 - **Unsure which skill fits:** open `ask-matt`. It maps every skill to the situation it's for.
-
-The skills are pinned in `skills-lock.json`. Update them with `npx skills update -p`, copy the result into both folders, and commit both. `docs/agents/` is already configured, so `setup-matt-pocock-skills` only needs to be re-run to switch issue trackers.
 
 ## Free tiers
 
@@ -141,7 +148,7 @@ This workflow is the process the repo was set up with on 2026-11-19:
 
 | Decision | Choice |
 | --- | --- |
-| How agents get the skills | Committed to the repo (`.agents/skills/` + `.claude/skills/`), pinned in `skills-lock.json` |
+| How agents get the skills | Installed locally per contributor via `npx skills add mattpocock/skills ...`; `.agents/skills/`, `.claude/`, and `skills-lock.json` are gitignored (local duplication across agent folders is expected) |
 | Which skills are included | 17 core workflow skills, not the whole set |
 | Where the workflow is written | A short summary in `AGENTS.md`, the full version in this file |
 | Where tickets go | GitHub issues on the canonical repo, planned on a GitHub Project used like a Jira board (switched once issues were turned on) |
