@@ -1,11 +1,18 @@
 "use client";
 
 import { createContext, useContext, useEffect, useState, ReactNode } from "react";
+import type { User } from "@supabase/supabase-js";
 import { supabase } from "@/app/utils/supabase/client";
 
+interface UserProfile {
+    first_name: string | null;
+    last_name: string | null;
+    is_admin: boolean | null;
+}
+
 interface UserContextType {
-    user: any;
-    profile: any;
+    user: User | null;
+    profile: UserProfile | null;
     loading: boolean;
     isAdmin: boolean;   
 }
@@ -18,8 +25,8 @@ const UserContext = createContext<UserContextType>({
 });
 
 export const UserProvider = ({ children }: { children: ReactNode }) => {
-    const [user, setUser] = useState<any>(null);
-    const [profile, setProfile] = useState<any>(null);
+    const [user, setUser] = useState<User | null>(null);
+    const [profile, setProfile] = useState<UserProfile | null>(null);
     const [loading, setLoading] = useState(true);
     const [isAdmin, setIsAdmin] = useState(false);
 

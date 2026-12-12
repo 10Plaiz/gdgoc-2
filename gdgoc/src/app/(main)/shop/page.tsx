@@ -50,6 +50,111 @@ function getProductImageUrl(imagePath?: string | null) {
   return data.publicUrl;
 }
 
+function AdminProductMenu({
+  product,
+  isAdmin,
+  menuOpenId,
+  onToggleMenu,
+  onEdit,
+}: {
+  product: Product;
+  isAdmin: boolean;
+  menuOpenId: string | null;
+  onToggleMenu: (productId: string) => void;
+  onEdit: (product: Product) => void;
+}) {
+  if (!isAdmin) return null;
+
+  return (
+    <div className="relative">
+      <button
+        type="button"
+        aria-label="Open product actions"
+        onClick={() => onToggleMenu(product.product_id)}
+        className="flex h-9 w-9 items-center justify-center rounded-full border border-black bg-white text-xl font-bold leading-none text-black hover:bg-gray-100"
+      >
+        &#8942;
+      </button>
+
+      {menuOpenId === product.product_id && (
+        <div className="absolute right-0 top-11 z-20 min-w-[150px] rounded-xl border-2 border-black bg-white p-1 shadow-lg">
+          <button
+            type="button"
+            onClick={() => onEdit(product)}
+            className="w-full rounded-lg px-3 py-2 text-left text-sm font-bold text-black hover:bg-gray-100"
+          >
+            Edit product
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function ProductCard({
+  product,
+  dimmed = false,
+  isAdmin,
+  menuOpenId,
+  onToggleMenu,
+  onEdit,
+}: {
+  product: Product;
+  dimmed?: boolean;
+  isAdmin: boolean;
+  menuOpenId: string | null;
+  onToggleMenu: (productId: string) => void;
+  onEdit: (product: Product) => void;
+}) {
+  const imageUrl = getProductImageUrl(product.image_path);
+
+  return (
+    <div
+      className={`overflow-hidden rounded-xl border-[2.5px] border-black bg-white ${
+        dimmed ? "opacity-90" : ""
+      }`}
+    >
+      <div className="h-[140px] w-full overflow-hidden">
+        {imageUrl ? (
+          <img src={imageUrl} alt={product.name} className="h-full w-full object-cover" />
+        ) : (
+          <ProductImagePlaceholder />
+        )}
+      </div>
+
+      <div className="px-3 py-3">
+        <div className="mb-2 flex items-start justify-between gap-3">
+          <p className="min-w-0 flex-1 text-[20px] font-bold text-black">{product.name}</p>
+
+          <div className="flex shrink-0 items-center gap-2">
+            {product.type && (
+              <span className="rounded-full border border-[#716F6F] bg-white px-2.5 py-1 text-[10px] font-bold uppercase leading-none text-[#716F6F]">
+                {product.type}
+              </span>
+            )}
+
+            <AdminProductMenu
+              product={product}
+              isAdmin={isAdmin}
+              menuOpenId={menuOpenId}
+              onToggleMenu={onToggleMenu}
+              onEdit={onEdit}
+            />
+          </div>
+        </div>
+
+        <p className="text-[13px] leading-[1.4] text-gray-500">
+          {product.description || "No description available."}
+        </p>
+
+        <p className="mt-1 text-[15px] font-extrabold text-blue-600">
+          {formatPrice(product.price)}
+        </p>
+      </div>
+    </div>
+  );
+}
+
 export default function ShopPage() {
   const { isAdmin, loading: userLoading } = useUser();
 
@@ -70,31 +175,34 @@ export default function ShopPage() {
   });
 
   useEffect(() => {
-    fetchProducts();
+    let active = true;
+    const loadProducts = async () => {
+      const { data, error } = await supabase
+        .from("Products")
+        .select(
+          "product_id, name, description, price, type, is_out_of_stock, created_at, image_path, visible"
+        )
+        .eq("is_out_of_stock", false)
+        .order("created_at", { ascending: false });
+
+      if (!active) return;
+
+      if (error) {
+        console.error("Error fetching products:", error);
+        setPageError(error.message);
+        setProducts([]);
+      } else {
+        setProducts(data ?? []);
+      }
+
+      setLoadingProducts(false);
+    };
+
+    void loadProducts();
+    return () => {
+      active = false;
+    };
   }, []);
-
-  async function fetchProducts() {
-    setLoadingProducts(true);
-    setPageError("");
-
-    const { data, error } = await supabase
-      .from("Products")
-      .select(
-        "product_id, name, description, price, type, is_out_of_stock, created_at, image_path, visible"
-      )
-      .eq("is_out_of_stock", false)
-      .order("created_at", { ascending: false });
-
-    if (error) {
-      console.error("Error fetching products:", error);
-      setPageError(error.message);
-      setProducts([]);
-    } else {
-      setProducts(data ?? []);
-    }
-
-    setLoadingProducts(false);
-  }
 
   function openEditModal(product: Product) {
     setEditingProductId(product.product_id);
@@ -188,79 +296,6 @@ export default function ShopPage() {
 
   const featuredProduct = useMemo(() => visibleProducts[2] ?? null, [visibleProducts]);
   const checkThisOut = useMemo(() => visibleProducts, [visibleProducts]);
-
-  function AdminProductMenu({ product }: { product: Product }) {
-    if (!isAdmin) return null;
-
-    return (
-      <div className="relative">
-        <button
-          type="button"
-          aria-label="Open product actions"
-          onClick={() => toggleMenu(product.product_id)}
-          className="flex h-9 w-9 items-center justify-center rounded-full border border-black bg-white text-xl font-bold leading-none text-black hover:bg-gray-100"
-        >
-          &#8942;
-        </button>
-
-        {menuOpenId === product.product_id && (
-          <div className="absolute right-0 top-11 z-20 min-w-[150px] rounded-xl border-2 border-black bg-white p-1 shadow-lg">
-            <button
-              type="button"
-              onClick={() => openEditModal(product)}
-              className="w-full rounded-lg px-3 py-2 text-left text-sm font-bold text-black hover:bg-gray-100"
-            >
-              Edit product
-            </button>
-          </div>
-        )}
-      </div>
-    );
-  }
-
-  function ProductCard({ product, dimmed = false }: { product: Product; dimmed?: boolean }) {
-    const imageUrl = getProductImageUrl(product.image_path);
-
-    return (
-      <div
-        className={`overflow-hidden rounded-xl border-[2.5px] border-black bg-white ${
-          dimmed ? "opacity-90" : ""
-        }`}
-      >
-        <div className="h-[140px] w-full overflow-hidden">
-          {imageUrl ? (
-            <img src={imageUrl} alt={product.name} className="h-full w-full object-cover" />
-          ) : (
-            <ProductImagePlaceholder />
-          )}
-        </div>
-
-        <div className="px-3 py-3">
-          <div className="mb-2 flex items-start justify-between gap-3">
-            <p className="min-w-0 flex-1 text-[20px] font-bold text-black">{product.name}</p>
-
-            <div className="flex shrink-0 items-center gap-2">
-              {product.type && (
-                <span className="rounded-full border border-[#716F6F] bg-white px-2.5 py-1 text-[10px] font-bold uppercase leading-none text-[#716F6F]">
-                  {product.type}
-                </span>
-              )}
-
-              <AdminProductMenu product={product} />
-            </div>
-          </div>
-
-          <p className="text-[13px] leading-[1.4] text-gray-500">
-            {product.description || "No description available."}
-          </p>
-
-          <p className="mt-1 text-[15px] font-extrabold text-blue-600">
-            {formatPrice(product.price)}
-          </p>
-        </div>
-      </div>
-    );
-  }
 
   return (
     <main
@@ -383,7 +418,13 @@ export default function ShopPage() {
                     </span>
                   )}
 
-                  <AdminProductMenu product={featuredProduct} />
+                  <AdminProductMenu
+                    product={featuredProduct}
+                    isAdmin={isAdmin}
+                    menuOpenId={menuOpenId}
+                    onToggleMenu={toggleMenu}
+                    onEdit={openEditModal}
+                  />
                 </div>
 
                 <h3 className="text-[35px] font-extrabold leading-tight text-black">
@@ -415,7 +456,14 @@ export default function ShopPage() {
               }}
             >
               {checkThisOut.map((product) => (
-                <ProductCard key={product.product_id} product={product} />
+                <ProductCard
+                  key={product.product_id}
+                  product={product}
+                  isAdmin={isAdmin}
+                  menuOpenId={menuOpenId}
+                  onToggleMenu={toggleMenu}
+                  onEdit={openEditModal}
+                />
               ))}
             </div>
           ) : (
@@ -434,7 +482,15 @@ export default function ShopPage() {
                   }}
                 >
                   {hiddenProducts.map((product) => (
-                    <ProductCard key={product.product_id} product={product} dimmed />
+                    <ProductCard
+                      key={product.product_id}
+                      product={product}
+                      dimmed
+                      isAdmin={isAdmin}
+                      menuOpenId={menuOpenId}
+                      onToggleMenu={toggleMenu}
+                      onEdit={openEditModal}
+                    />
                   ))}
                 </div>
               ) : (

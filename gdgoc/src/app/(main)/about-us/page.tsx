@@ -188,7 +188,7 @@ export default function AboutPage() {
   };
 
   useEffect(() => {
-    fetchData(); 
+    void Promise.resolve().then(fetchData);
 
     const id = setInterval(() => {
       setCurrent((prev) => (prev + 1) % carouselImages.length);
