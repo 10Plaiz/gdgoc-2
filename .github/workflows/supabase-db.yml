@@ -1,0 +1,39 @@
+name: Supabase Database Checks
+
+on:
+  pull_request:
+    paths:
+      - "gdgoc/supabase/**"
+      - ".github/workflows/supabase-db.yml"
+  workflow_dispatch:
+
+jobs:
+  supabase-db:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: gdgoc
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Supabase CLI
+        uses: supabase/setup-cli@v1
+        with:
+          version: "2.122.1"
+
+      - name: Start local Supabase
+        run: supabase start
+
+      - name: Reset database and apply migrations
+        run: supabase db reset
+
+      - name: Run pgTAP database tests
+        run: supabase test db
+
+      - name: Run local database advisors
+        run: supabase db advisors --local
+
+      - name: Stop local Supabase
+        if: always()
+        run: supabase stop --no-backup || true
