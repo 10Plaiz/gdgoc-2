@@ -63,7 +63,7 @@ export default function OfficerModal({ isOpen, onClose, onRefresh, existingOffic
       const fileExt = imageFile.name.split('.').pop();
       const fileName = `${Date.now()}.${fileExt}`; // Create a unique filename
       
-      const { data: uploadData, error: uploadError } = await supabase.storage
+      const { error: uploadError } = await supabase.storage
         .from('officer-photos') // Make sure this bucket exists in your Supabase!
         .upload(`public/${fileName}`, imageFile);
 

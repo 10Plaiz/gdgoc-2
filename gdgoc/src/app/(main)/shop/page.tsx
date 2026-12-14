@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import Image from "next/image";
 import { supabase } from "@/app/utils/supabase/client";
 import { useUser } from "@/app/(main)/components/UserProvider";
 
@@ -116,7 +117,14 @@ function ProductCard({
     >
       <div className="h-[140px] w-full overflow-hidden">
         {imageUrl ? (
-          <img src={imageUrl} alt={product.name} className="h-full w-full object-cover" />
+          <Image
+            src={imageUrl}
+            alt={product.name}
+            width={280}
+            height={140}
+            unoptimized
+            className="h-full w-full object-cover"
+          />
         ) : (
           <ProductImagePlaceholder />
         )}
@@ -317,7 +325,14 @@ export default function ShopPage() {
               </span>
             </h1>
 
-            <img src="/shop.svg" alt="Shop hero" className="block h-auto w-full" />
+            <Image
+              src="/shop.svg"
+              alt="Shop hero"
+              width={1220}
+              height={650}
+              unoptimized
+              className="block h-auto w-full"
+            />
 
             <div className="absolute bottom-[5px] right-[8px] flex gap-5">
               <span className="h-[76px] w-[76px] rounded-full border-[4px] border-black bg-[#F4B400]" />
@@ -400,9 +415,12 @@ export default function ShopPage() {
             >
               <div className="h-[200px] w-[200px] flex-shrink-0 overflow-hidden rounded-lg">
                 {getProductImageUrl(featuredProduct.image_path) ? (
-                  <img
+                  <Image
                     src={getProductImageUrl(featuredProduct.image_path)!}
                     alt={featuredProduct.name}
+                    width={200}
+                    height={200}
+                    unoptimized
                     className="h-full w-full object-cover"
                   />
                 ) : (

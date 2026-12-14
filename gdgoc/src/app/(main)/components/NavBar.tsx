@@ -7,7 +7,7 @@ import Link from "next/link";
 export default function NavBar() {
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
-  const { user, profile, loading, isAdmin } = useUser();
+  const { user, profile, loading } = useUser();
   useEffect(() => {
     function handleClickOutside(e: MouseEvent) {
       if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
