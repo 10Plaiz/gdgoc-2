@@ -11,5 +11,6 @@ We chose a view because Row Level Security works on whole rows, not columns. A p
 ## Consequences
 
 - No policy gives Members `select` on other Members' rows in `Users`. They read their own row; Administrators read all rows.
+- A plain Postgres view hits a Catch-22 with that RLS policy. Setting `security_invoker = true` returns only the caller's own row, and setting `security_invoker = false` trips the `security_definer_view` check in `supabase db advisors`. Implementation may need a `SECURITY DEFINER` RPC matching [ADR 0002](0002-anonymous-submissions-store-author.md) instead of a plain view.
 - Adding a field to the directory is a deliberate change to the view, reviewed like any migration.
 - The member data belongs to real students, so the sign-up form tells Members which profile fields other signed-in Members can see.

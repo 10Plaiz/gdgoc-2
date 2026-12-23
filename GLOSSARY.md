@@ -2,7 +2,7 @@
 
 The public website of Google Developer Groups on Campus – Mapúa University: chapter info, events, a shop, and community spaces where members post content that Administrators review.
 
-Feature scope comes from the Sprint 1 PRD in `resource/documentation/PRD/NEW/`. These terms follow its wording.
+Feature scope comes from the external Sprint 1 PRD (not committed in this repository). These terms follow its wording.
 
 ## People
 

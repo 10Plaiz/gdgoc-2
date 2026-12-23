@@ -1,5 +1,5 @@
 ---
-status: accepted
+status: proposed
 ---
 
 # The moderation log is append-only

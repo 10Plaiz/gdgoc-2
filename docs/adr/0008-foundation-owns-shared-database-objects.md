@@ -11,7 +11,7 @@ One set of migrations, the foundation, owns what more than one feature depends o
 | `public."Users"`: one row per Member, keyed by `user_id` = `auth.users.id` | Its own tables, named with the feature's prefix (`events`, `event_*`, `freedom_wall_*`) |
 | The Administrator role: `Users.is_admin`, the check `private.is_admin()` and the trigger that guards the flag | Its own RLS policies, which call `private.is_admin()` |
 | The `private` schema and shared helpers such as `private.set_updated_at()` | Its own migration files and pgTAP tests |
-| `supabase/config.toml` (one config file for the project) | How the website reaches it: tables with RLS, or functions only |
+| `gdgoc/supabase/config.toml` (one config file for the project) | How the website reaches it: tables with RLS, or functions only |
 
 Any table that points at a Member references `public."Users"(user_id)`. A feature that needs a new shared object (for example a `notifications` table that several features write to) adds it to the foundation in its own migration instead of creating it inside the feature.
 
