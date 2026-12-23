@@ -1,6 +1,6 @@
 # Database (Supabase)
 
-Every change to the database is a migration in `migrations/`, so the database can be rebuilt and every change reviewed. The whole site uses one Supabase project ([ADR 0003](../../docs/adr/0003-one-supabase-project.md)), and the foundation owns the objects every feature shares ([ADR 0008](../../docs/adr/0008-foundation-owns-shared-database-objects.md)). Content is edited through `/admin` ([ADR 0001](../../docs/adr/0001-supabase-as-cms.md)).
+Every change to the database is a migration in `migrations/`, so the database can be rebuilt and every change reviewed. Each environment (`dev` and `prod`) uses one Supabase project ([ADR 0003](../../docs/adr/0003-one-supabase-project.md)), and the foundation owns the objects every feature shares ([ADR 0008](../../docs/adr/0008-foundation-owns-shared-database-objects.md)). Content is edited through `/admin` ([ADR 0001](../../docs/adr/0001-supabase-as-cms.md)).
 
 ## Run it locally
 
@@ -50,7 +50,7 @@ The migrations have only run on local databases so far. Check these in the dashb
   from pg_policies where schemaname = 'public' and tablename = 'Users';
   ```
 
-- **Email confirmation:** leave it on (hosted projects start with it on, and local `config.toml` also enables it). Sign-up doesn't need a session: a trigger on `auth.users` creates the `Users` row from the sign-up form. Users created from the dashboard get a row too, with blank names. If the live project already has a trigger on `auth.users` that creates `Users` rows, drop it, or every sign-up fails on the duplicate row.
+- **Email confirmation:** leave it on (hosted projects start with it on, and local `config.toml` also enables it). Sign-up doesn't need a session: a trigger on `auth.users` creates the `Users` row from the sign-up form. Users created from the dashboard get a row too, with blank names. If the live project already has a trigger on `auth.users` that creates `Users` rows, drop it so it does not race with or bypass `private.create_user_row()`.
 
 ## Make the first Administrator
 
